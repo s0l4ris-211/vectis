@@ -1,0 +1,82 @@
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: apisec_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: apisec
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME_POSTGRES_PASSWORD}
+      POSTGRES_DB: apisec_dast
+    volumes:
+      - apisec_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U apisec -d apisec_dast"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - apisec_net
+
+  backend:
+    build: ./backend
+    image: apisec-dast-backend:latest   # fixed name so `docker save` / `docker load` work the same on any host
+    container_name: apisec_backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg2://apisec:${POSTGRES_PASSWORD:-CHANGE_ME_POSTGRES_PASSWORD}@db:5432/apisec_dast
+      JWT_SECRET: ${JWT_SECRET:-CHANGE_ME_JWT_SECRET}
+      JWT_EXPIRE_MINUTES: 480
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-CHANGE_ME_ADMIN_PASSWORD}
+      CORS_ORIGINS: "http://localhost:5173,http://localhost:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Loopback only: browsers and other machines go through the frontend
+      # (nginx) on APP_PORT, which reverse-proxies /api/ to this backend over
+      # the internal Docker network (apisec_net) - not via this host mapping.
+      # So this mapping is ONLY for curling the API or opening Swagger
+      # directly from the host machine itself; nothing breaks if you change
+      # it or remove it entirely. Host port changed from 8000 to 18000
+      # because 8000 is already taken on this host (Velociraptor). Set
+      # BACKEND_HOST_PORT in .env if 18000 is ever taken too.
+      - "127.0.0.1:${BACKEND_HOST_PORT:-18000}:8000"
+    volumes:
+      - apisec_uploads:/app/uploads
+    networks:
+      - apisec_net
+    extra_hosts:
+      # Lets the backend container reach services running directly on your
+      # host machine (e.g. crAPI at http://127.0.0.1:8888 in a browser on
+      # your host) via http://host.docker.internal:8888 instead - "127.0.0.1"
+      # from *inside* this container means the container itself, not your
+      # host, so a target configured with a literal 127.0.0.1 URL will fail
+      # to connect no matter how correct the auth config is.
+      # Works out of the box on Docker Desktop (Windows/Mac); "host-gateway"
+      # makes the same name resolve correctly on native Linux Docker too.
+      - "host.docker.internal:host-gateway"
+
+  frontend:
+    build: ./frontend
+    image: apisec-dast-frontend:latest
+    container_name: apisec_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      # 0.0.0.0 = reachable on whatever IP the host has (192.168.x.x, a new IP
+      # after a network/switch change, ...) - nothing in the app hardcodes an
+      # address. Set APP_PORT=80 in .env to serve on plain http://<host-ip>/.
+      - "${APP_BIND:-0.0.0.0}:${APP_PORT:-8080}:80"
+    networks:
+      - apisec_net
+
+volumes:
+  apisec_pgdata:
+  apisec_uploads:
+
+networks:
+  apisec_net:
+    driver: bridge

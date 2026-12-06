@@ -1,0 +1,42 @@
+# Optional, local-only override for scanning a target that runs in its own
+# Docker Compose stack on the same machine (e.g. crAPI, or any other
+# containerized app you're testing against locally).
+#
+# WHY THIS EXISTS:
+# A target container's published port (e.g. crAPI's "127.0.0.1:8888->80")
+# is often bound to the host's loopback interface only, which rejects
+# connections from the Docker bridge gateway (what host.docker.internal
+# resolves to) - so even with the extra_hosts entry in docker-compose.yml,
+# the backend can't reach it. The reliable fix is to join the backend
+# container directly onto the target's own Docker network and address it
+# by container name instead of going through the host at all.
+#
+# HOW TO USE:
+# 1. Copy this file to docker-compose.override.yml (same folder as
+#    docker-compose.yml) - Compose merges it automatically, no flags needed.
+# 2. Replace "docker_default" below with the actual network name from
+#    `docker network ls` (it's usually "<folder-name>_default" for whatever
+#    folder the target's own docker-compose.yml lives in).
+# 3. docker compose up -d - the backend will now also be attached to the
+#    target's network.
+# 4. In the Target's Base URL / Login URL in the web UI, use the target
+#    container's name instead of localhost/host.docker.internal, e.g.
+#    http://crapi-web:80 instead of http://127.0.0.1:8888.
+#
+# docker-compose.override.yml is intentionally NOT part of the main
+# docker-compose.yml, because most deployments won't have this network to
+# attach to - Compose fails to start entirely if an external network named
+# here doesn't exist. Keep this file local to your own machine; it's
+# already covered by .gitignore's docker-compose.override.yml pattern below
+# (add it if it isn't already there).
+
+services:
+  backend:
+    networks:
+      - apisec_net
+      - target_network
+
+networks:
+  target_network:
+    name: docker_default   # <-- replace with the real network name
+    external: true

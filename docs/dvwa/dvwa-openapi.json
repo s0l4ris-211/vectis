@@ -1,0 +1,306 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "DVWA (Damn Vulnerable Web Application) - GET endpoints for apisec-dast",
+    "version": "1.0",
+    "description": "Hand-written endpoint list for testing apisec-dast against DVWA. GET-only on purpose: the importer reads JSON request bodies, while DVWA's POST pages are form-encoded. Deliberately excludes logout.php (would kill the session) and csrf/ (changes the password)."
+  },
+  "servers": [
+    {
+      "url": "http://dvwa:80"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Home",
+        "tags": [
+          "Pages"
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML page"
+          }
+        }
+      }
+    },
+    "/index.php": {
+      "get": {
+        "summary": "Index",
+        "tags": [
+          "Pages"
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML page"
+          }
+        }
+      }
+    },
+    "/about.php": {
+      "get": {
+        "summary": "About",
+        "tags": [
+          "Pages"
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML page"
+          }
+        }
+      }
+    },
+    "/instructions.php": {
+      "get": {
+        "summary": "Instructions",
+        "tags": [
+          "Pages"
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML page"
+          }
+        }
+      }
+    },
+    "/security.php": {
+      "get": {
+        "summary": "Security level page",
+        "tags": [
+          "Pages"
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML page"
+          }
+        }
+      }
+    },
+    "/phpinfo.php": {
+      "get": {
+        "summary": "phpinfo() disclosure page",
+        "tags": [
+          "Pages"
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML page"
+          }
+        }
+      }
+    },
+    "/setup.php": {
+      "get": {
+        "summary": "Setup page (GET only, does not reset the DB)",
+        "tags": [
+          "Pages"
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML page"
+          }
+        }
+      }
+    },
+    "/vulnerabilities/sqli/": {
+      "get": {
+        "summary": "SQL injection (reflected)",
+        "tags": [
+          "Vulnerabilities"
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML page"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "",
+            "schema": {
+              "type": "string",
+              "example": "1"
+            },
+            "example": "1"
+          },
+          {
+            "name": "Submit",
+            "in": "query",
+            "required": true,
+            "description": "",
+            "schema": {
+              "type": "string",
+              "example": "Submit"
+            },
+            "example": "Submit"
+          }
+        ]
+      }
+    },
+    "/vulnerabilities/sqli_blind/": {
+      "get": {
+        "summary": "SQL injection (blind)",
+        "tags": [
+          "Vulnerabilities"
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML page"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "",
+            "schema": {
+              "type": "string",
+              "example": "1"
+            },
+            "example": "1"
+          },
+          {
+            "name": "Submit",
+            "in": "query",
+            "required": true,
+            "description": "",
+            "schema": {
+              "type": "string",
+              "example": "Submit"
+            },
+            "example": "Submit"
+          }
+        ]
+      }
+    },
+    "/vulnerabilities/xss_r/": {
+      "get": {
+        "summary": "Cross-site scripting (reflected)",
+        "tags": [
+          "Vulnerabilities"
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML page"
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "description": "",
+            "schema": {
+              "type": "string",
+              "example": "test"
+            },
+            "example": "test"
+          }
+        ]
+      }
+    },
+    "/vulnerabilities/xss_d/": {
+      "get": {
+        "summary": "Cross-site scripting (DOM)",
+        "tags": [
+          "Vulnerabilities"
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML page"
+          }
+        },
+        "parameters": [
+          {
+            "name": "default",
+            "in": "query",
+            "required": true,
+            "description": "",
+            "schema": {
+              "type": "string",
+              "example": "English"
+            },
+            "example": "English"
+          }
+        ]
+      }
+    },
+    "/vulnerabilities/fi/": {
+      "get": {
+        "summary": "File inclusion",
+        "tags": [
+          "Vulnerabilities"
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML page"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "description": "",
+            "schema": {
+              "type": "string",
+              "example": "include.php"
+            },
+            "example": "include.php"
+          }
+        ]
+      }
+    },
+    "/vulnerabilities/brute/": {
+      "get": {
+        "summary": "Brute force login form",
+        "tags": [
+          "Vulnerabilities"
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML page"
+          }
+        },
+        "parameters": [
+          {
+            "name": "username",
+            "in": "query",
+            "required": true,
+            "description": "",
+            "schema": {
+              "type": "string",
+              "example": "admin"
+            },
+            "example": "admin"
+          },
+          {
+            "name": "password",
+            "in": "query",
+            "required": true,
+            "description": "",
+            "schema": {
+              "type": "string",
+              "example": "password"
+            },
+            "example": "password"
+          },
+          {
+            "name": "Login",
+            "in": "query",
+            "required": true,
+            "description": "",
+            "schema": {
+              "type": "string",
+              "example": "Login"
+            },
+            "example": "Login"
+          }
+        ]
+      }
+    }
+  }
+}

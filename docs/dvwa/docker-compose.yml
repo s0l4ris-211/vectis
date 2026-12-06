@@ -1,0 +1,46 @@
+# DVWA (Damn Vulnerable Web Application) for testing apisec-dast against a
+# non-crAPI target. Based on the official DVWA compose.yml, with three changes:
+#   * DEFAULT_SECURITY_LEVEL=low  -> no extra "security" cookie is needed
+#   * the DB service has a unique name (dvwa-db). DVWA is later attached to the
+#     apisec network, which already has a service called "db" (PostgreSQL) - a
+#     shared name could resolve to the wrong database.
+#   * fixed container_name "dvwa" so apisec can reach it as http://dvwa:80
+#
+# INTENTIONALLY VULNERABLE: keep the 127.0.0.1 binding, never expose to a network.
+name: dvwa
+
+services:
+  dvwa:
+    image: ghcr.io/digininja/dvwa:latest
+    container_name: dvwa
+    pull_policy: always
+    environment:
+      - DB_SERVER=dvwa-db
+      - DEFAULT_SECURITY_LEVEL=low
+    depends_on:
+      - dvwa-db
+    networks:
+      - dvwa
+    ports:
+      - 127.0.0.1:4280:80
+    restart: unless-stopped
+
+  dvwa-db:
+    image: docker.io/library/mariadb:10
+    container_name: dvwa_db
+    environment:
+      - MYSQL_ROOT_PASSWORD=dvwa
+      - MYSQL_DATABASE=dvwa
+      - MYSQL_USER=dvwa
+      - MYSQL_PASSWORD=p@ssw0rd
+    volumes:
+      - dvwa_data:/var/lib/mysql
+    networks:
+      - dvwa
+    restart: unless-stopped
+
+volumes:
+  dvwa_data:
+
+networks:
+  dvwa:
