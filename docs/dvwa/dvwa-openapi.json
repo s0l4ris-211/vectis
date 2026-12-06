@@ -1,9 +1,9 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "DVWA (Damn Vulnerable Web Application) - GET endpoints for apisec-dast",
+    "title": "DVWA (Damn Vulnerable Web Application) - GET endpoints for Vectis",
     "version": "1.0",
-    "description": "Hand-written endpoint list for testing apisec-dast against DVWA. GET-only on purpose: the importer reads JSON request bodies, while DVWA's POST pages are form-encoded. Deliberately excludes logout.php (would kill the session) and csrf/ (changes the password)."
+    "description": "Hand-written endpoint list for testing Vectis against DVWA. GET-only on purpose: the importer reads JSON request bodies, while DVWA's POST pages are form-encoded. Deliberately excludes logout.php (would kill the session) and csrf/ (changes the password)."
   },
   "servers": [
     {

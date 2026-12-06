@@ -1,4 +1,4 @@
-# DVWA (Damn Vulnerable Web Application) for testing apisec-dast against a
+# DVWA (Damn Vulnerable Web Application) for testing Vectis against a
 # non-crAPI target. Based on the official DVWA compose.yml, with three changes:
 #   * DEFAULT_SECURITY_LEVEL=low  -> no extra "security" cookie is needed
 #   * the DB service has a unique name (dvwa-db). DVWA is later attached to the

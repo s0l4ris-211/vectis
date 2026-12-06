@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-apisec-dast-import-git - pull an OpenAPI/Swagger spec or Postman collection
+vectis-import-git - pull an OpenAPI/Swagger spec or Postman collection
 straight out of a Git repository and import it into a target's inventory.
 
 Works with GitHub *and* any internal Git server (GitLab, Gitea, Bitbucket,
@@ -13,7 +13,7 @@ This script needs network access to whichever Git server hosts the repo.
 If the DAST platform itself runs fully air-gapped (per the offline
 deployment model in README.md), run this script from a jump host / bastion
 that has BOTH network access to your internal Git server AND access to the
-apisec-dast backend API - it does not require public internet, only
+Vectis backend API - it does not require public internet, only
 reachability to your internal repo host.
 
 Usage:
@@ -94,15 +94,15 @@ def main():
     parser.add_argument("--repo", required=True, help="Git URL (GitHub or internal GitLab/Gitea/Bitbucket)")
     parser.add_argument("--branch", default=None, help="Branch to check out (default: repo's default branch)")
     parser.add_argument("--path", default=None, help="Import one specific file instead of auto-discovering")
-    parser.add_argument("--target-id", required=True, help="Target UUID in apisec-dast")
-    parser.add_argument("--api-url", required=True, help="Base URL of the apisec-dast backend, e.g. http://localhost:8000")
-    parser.add_argument("--email", required=True, help="apisec-dast login email")
-    parser.add_argument("--password", required=True, help="apisec-dast login password")
+    parser.add_argument("--target-id", required=True, help="Target UUID in Vectis")
+    parser.add_argument("--api-url", required=True, help="Base URL of the Vectis backend, e.g. http://localhost:8000")
+    parser.add_argument("--email", required=True, help="Vectis login email")
+    parser.add_argument("--password", required=True, help="Vectis login password")
     args = parser.parse_args()
 
     token = login(args.api_url, args.email, args.password)
 
-    tmp_dir = tempfile.mkdtemp(prefix="apisec-dast-git-")
+    tmp_dir = tempfile.mkdtemp(prefix="vectis-git-")
     try:
         clone_cmd = ["git", "clone", "--depth", "1"]
         if args.branch:

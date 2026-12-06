@@ -70,7 +70,7 @@ async def push_to_defectdojo(
         "verified": "false",
         "close_old_findings": "false",
     }
-    files = {"file": ("apisec-dast-findings.json", file_content, "application/json")}
+    files = {"file": ("vectis-findings.json", file_content, "application/json")}
     headers = {"Authorization": f"Token {api_key}"}
 
     url = defectdojo_url.rstrip("/") + "/api/v2/import-scan/"

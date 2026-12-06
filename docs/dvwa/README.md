@@ -1,4 +1,4 @@
-# Testing apisec-dast against DVWA
+# Testing Vectis against DVWA
 
 DVWA is a classic PHP web app, not a REST API, so this is a check that the scanner
 works on a target other than crAPI - not a replacement for a web scanner.
@@ -6,7 +6,7 @@ works on a target other than crAPI - not a replacement for a web scanner.
 ## 1. Start DVWA
 ```bash
 mkdir -p ~/dvwa && cd ~/dvwa
-cp <path-to-apisec-dast>/docs/dvwa/docker-compose.yml .
+cp <path-to-vectis>/docs/dvwa/docker-compose.yml .
 docker compose up -d
 docker compose ps          # dvwa and dvwa_db should be "running"
 ```
@@ -14,7 +14,7 @@ Open http://localhost:4280 -> **Create / Reset Database** -> log in with `admin`
 
 ## 2. Let the apisec backend reach it
 ```bash
-docker network ls | grep apisec_net            # e.g. apisec-dast_apisec_net
+docker network ls | grep apisec_net            # e.g. vectis_apisec_net
 docker network connect <that-network-name> dvwa
 docker exec apisec_backend python -c "import urllib.request as u; print(u.urlopen('http://dvwa:80/login.php').status)"   # expect 200
 ```

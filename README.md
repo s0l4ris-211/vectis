@@ -161,7 +161,7 @@ Building images requires access to the required base images and package registri
 
 ```bash
 git clone https://github.com/s0l4ris-211/vectis.git
-cd apisec-dast
+cd vectis
 ```
 
 If you downloaded a source archive instead, extract it and enter the project directory.

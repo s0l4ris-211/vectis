@@ -20,7 +20,7 @@ services:
 
   backend:
     build: ./backend
-    image: apisec-dast-backend:latest   # fixed name so `docker save` / `docker load` work the same on any host
+    image: vectis-backend:latest   # fixed name so `docker save` / `docker load` work the same on any host
     container_name: apisec_backend
     restart: unless-stopped
     environment:
@@ -60,7 +60,7 @@ services:
 
   frontend:
     build: ./frontend
-    image: apisec-dast-frontend:latest
+    image: vectis-frontend:latest
     container_name: apisec_frontend
     restart: unless-stopped
     depends_on:
