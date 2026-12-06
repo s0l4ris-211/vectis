@@ -20,9 +20,22 @@ class DefectDojoSettingsIn(BaseModel):
     defectdojo_auto_sync: bool = False
 
 
-class DefectDojoSettingsOut(DefectDojoSettingsIn):
-    class Config:
-        from_attributes = True
+class DefectDojoSettingsOut(BaseModel):
+    defectdojo_url: str = ""
+    defectdojo_engagement_id: Optional[int] = None
+    defectdojo_verify_tls: bool = True
+    defectdojo_auto_sync: bool = False
+    defectdojo_api_key_configured: bool = False
+
+
+def _settings_response(row: IntegrationSettings) -> dict:
+    return {
+        "defectdojo_url": row.defectdojo_url or "",
+        "defectdojo_engagement_id": row.defectdojo_engagement_id,
+        "defectdojo_verify_tls": row.defectdojo_verify_tls,
+        "defectdojo_auto_sync": row.defectdojo_auto_sync,
+        "defectdojo_api_key_configured": bool(row.defectdojo_api_key),
+    }
 
 
 def _get_or_create(db: Session) -> IntegrationSettings:
@@ -37,19 +50,21 @@ def _get_or_create(db: Session) -> IntegrationSettings:
 
 @router.get("/defectdojo", response_model=DefectDojoSettingsOut)
 def get_defectdojo_settings(db: Session = Depends(get_db), user: User = Depends(require_permission("settings:manage"))):
-    return _get_or_create(db)
+    return _settings_response(_get_or_create(db))
 
 
 @router.put("/defectdojo", response_model=DefectDojoSettingsOut)
 def set_defectdojo_settings(payload: DefectDojoSettingsIn, request: Request, db: Session = Depends(get_db), user: User = Depends(require_permission("settings:manage"))):
     row = _get_or_create(db)
     for field, value in payload.model_dump().items():
+        if field == "defectdojo_api_key" and not value:
+            continue
         setattr(row, field, value)
     log_action(db, user, "settings.update_defectdojo", "integration_settings", "default",
                {"defectdojo_url": payload.defectdojo_url, "auto_sync": payload.defectdojo_auto_sync}, request=request)
     db.commit()
     db.refresh(row)
-    return row
+    return _settings_response(row)
 
 
 @router.post("/defectdojo/test")

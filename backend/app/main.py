@@ -90,30 +90,6 @@ def health():
     return {"status": "ok", "version": "vectis-2.0"}
 
 
-@app.get("/debug/auth", tags=["auth"], summary="Auth diagnostics — DISABLE IN PROD after troubleshooting")
-def debug_auth(email: str = "admin@apisec.io"):
-    """
-    Diagnostic endpoint: shows whether a user exists and their role.
-    Does NOT expose the password hash.
-    Remove or restrict this endpoint once login is confirmed working.
-    """
-    from .database import SessionLocal as _SL
-    from .models import User as _U
-    db = _SL()
-    try:
-        user = db.query(_U).filter(_U.email == email.strip().lower()).first()
-        all_users = db.query(_U).all()
-        return {
-            "queried_email": email.strip().lower(),
-            "user_found": user is not None,
-            "user_role": user.role if user else None,
-            "hash_prefix": user.hashed_password[:10] + "..." if user else None,
-            "all_users": [{"email": u.email, "role": u.role} for u in all_users],
-        }
-    finally:
-        db.close()
-
-
 # ── Inline notification endpoint ────────────────────────────────────────────
 # Notifications are derived from recent scan completions + system events.
 # In a future version, a dedicated Notification table will support real-time
